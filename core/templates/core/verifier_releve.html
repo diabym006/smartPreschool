@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification d'Authenticité - Relevé de Notes | smartPreschool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .header-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            padding: 1.5rem 0;
+        }
+        .card-verify {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-banner text-center shadow-sm">
+    <div class="container">
+        <h3 class="fw-bold mb-1"><i class="bi bi-mortarboard-fill text-warning me-2"></i>{{ school_info.nom }}</h3>
+        <div class="small opacity-75">Portail Officiel de Vérification d'Authenticité des Documents</div>
+    </div>
+</div>
+
+<div class="container py-5" style="max-width: 780px;">
+    {% if is_valid %}
+        <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm rounded-3 mb-4" role="alert">
+            <i class="bi bi-patch-check-fill fs-2 text-success"></i>
+            <div>
+                <h5 class="mb-0 fw-bold">Document Authentique Vérifié</h5>
+                <div class="small">La signature numérique de ce relevé de notes correspond exactement aux registres de l'établissement.</div>
+            </div>
+        </div>
+
+        <div class="card card-verify bg-white p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div>
+                    <h5 class="fw-bold text-primary mb-0">Relevé de Notes — {{ mois_label }}</h5>
+                    <small class="text-muted">Année scolaire : {{ inscription.classe.annee_scolaire.libelle }}</small>
+                </div>
+                <span class="badge bg-primary fs-6">{{ inscription.classe.nom }}</span>
+            </div>
+
+            <div class="row g-3 mb-4 bg-light p-3 rounded border">
+                <div class="col-md-6">
+                    <div class="text-muted small">Élève</div>
+                    <div class="fw-bold">{{ inscription.eleve.nom|upper }} {{ inscription.eleve.prenom }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">Matricule</div>
+                    <div class="fw-bold">{{ inscription.eleve.matricule }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">Sexe</div>
+                    <div class="fw-bold">{{ inscription.eleve.get_sexe_display }}</div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-striped align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Code</th>
+                            <th>Matière</th>
+                            <th>Évaluation</th>
+                            <th>Date</th>
+                            <th class="text-center">Note / 20</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in notes %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ n.matiere.code }}</span></td>
+                            <td class="fw-semibold">{{ n.matiere.libelle }}</td>
+                            <td>{{ n.evaluation }}</td>
+                            <td>{{ n.date_evaluation|date:"d/m/Y" }}</td>
+                            <td class="text-center fw-bold {% if n.valeur >= 10 %}text-success{% else %}text-danger{% endif %}">
+                                {{ n.valeur }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Aucune note enregistrée pour ce mois.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center p-3 rounded bg-primary-subtle border border-primary-subtle">
+                <div class="fs-5 fw-bold text-primary">
+                    Moyenne Générale : {% if moyenne is not None %}{{ moyenne }} / 20{% else %}N/A{% endif %}
+                </div>
+                <div class="fs-5 fw-bold text-dark">
+                    Mention : <span class="badge bg-warning text-dark">{{ mention }}</span>
+                </div>
+            </div>
+
+            <div class="text-end text-muted small mt-4 pt-3 border-top">
+                Signataire officiel : <strong>{{ school_info.signataire_titre }} ({{ school_info.signataire_nom }})</strong>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-danger d-flex align-items-center gap-3 shadow-sm rounded-3" role="alert">
+            <i class="bi bi-shield-exclamation fs-2 text-danger"></i>
+            <div>
+                <h5 class="mb-0 fw-bold">Signature Invalide ou Document Falsifié</h5>
+                <div class="small">Le code de vérification fourni ne correspond à aucun relevé officiel émis par {{ school_info.nom }}.</div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content_title %} {{ title }} {% endblock %}
+
+{% block content %}
+<div class="col-12 col-md-8 col-lg-6 mx-auto mt-3">
+    <div class="card card-primary card-outline shadow-sm">
+        <div class="card-header">
+            <h3 class="card-title font-weight-bold">
+                <i class="fas fa-calendar-alt mr-2"></i> Choisir le mois du relevé de notes
+            </h3>
+        </div>
+        <form method="get" action="{{ form_action }}" target="_blank">
+            <div class="card-body">
+                <p class="text-muted">
+                    <strong>Cible :</strong> {{ target_label }}
+                </p>
+
+                {% if available_months %}
+                    <div class="form-group mb-4">
+                        <label class="font-weight-bold" for="moisSelect">
+                            Mois contenant des notes enregistrées :
+                        </label>
+                        <select id="moisSelect" class="form-control" onchange="document.getElementById('moisInput').value = this.value;">
+                            {% for m_val, m_lbl in available_months %}
+                                <option value="{{ m_val }}">{{ m_lbl }} ({{ m_val }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-text text-muted">
+                            Sélectionnez un mois ci-dessus ou saisissez librement un autre mois ci-dessous.
+                        </small>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        Aucune note n'est encore enregistrée pour cette cible. Vous pouvez tout de même choisir un mois ci-dessous.
+                    </div>
+                {% endif %}
+
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold" for="moisInput">Mois sélectionné (AAAA-MM) :</label>
+                    <input type="month"
+                           id="moisInput"
+                           name="mois"
+                           class="form-control"
+                           value="{{ default_month }}"
+                           required>
+                </div>
+
+                {% if selected_class_ids %}
+                    {% for cid in selected_class_ids %}
+                        <input type="hidden" name="ids" value="{{ cid }}">
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ back_url }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left mr-1"></i> Retour
+                </a>
+                <button type="submit" class="btn btn-success font-weight-bold">
+                    <i class="fas fa-file-pdf mr-1"></i> Générer le Relevé de Notes (PDF)
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

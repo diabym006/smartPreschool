@@ -1,0 +1,22 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{#
+  Surcharge du template d'édition d'une Classe (Sections B.2 et C.2 du TP2).
+  Ajoute deux boutons dans la colonne d'actions à droite :
+  - Cartes scolaires (8 par feuille)
+  - Relevés de notes mensuels (PDF)
+#}
+{% block extra_actions %}
+    {% if original %}
+        <a href="{% url 'admin:core_classe_cartes_pdf' original.pk %}"
+           target="_blank"
+           class="btn btn-info w-100 mb-2">
+            <i class="fas fa-id-card mr-1"></i> Cartes scolaires (8/page PDF)
+        </a>
+        <a href="{% url 'admin:core_classe_releves_pdf' original.pk %}"
+           class="btn btn-success w-100 mb-2">
+            <i class="fas fa-chart-bar mr-1"></i> Relevés de notes (PDF)
+        </a>
+    {% endif %}
+{% endblock %}

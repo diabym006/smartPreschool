@@ -1,0 +1,17 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{#
+  Surcharge du template d'édition d'une Inscription (Django Admin + Jazzmin).
+  Ajoute un bouton direct dans la colonne d'actions à droite pour générer l'attestation PDF
+  de l'inscription en cours d'édition (Section A.2 du TP2).
+#}
+{% block extra_actions %}
+    {% if original %}
+        <a href="{% url 'admin:core_inscription_attestation_pdf' original.pk %}"
+           target="_blank"
+           class="btn btn-primary w-100 mb-2">
+            <i class="fas fa-file-pdf mr-1"></i> Générer l'attestation PDF
+        </a>
+    {% endif %}
+{% endblock %}
