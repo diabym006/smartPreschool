@@ -38,37 +38,16 @@ Vérifie les contraintes de modèles, l'idempotence de l'import Excel, les vues 
 
 ---
 
-## 🌐 Déploiement Chez un Hébergeur Gratuit (TP2 - Section D)
+## Déploiement de démonstration sur Render (offre gratuite)
 
-Le projet est déjà configuré pour la production :
-- [`requirements.txt`](requirements.txt) : dépendances (`gunicorn`, `whitenoise`, `dj-database-url`, `psycopg2-binary`, `reportlab`, `django-jazzmin`, etc.).
-- [`Procfile`](Procfile) : commande WSGI `gunicorn`.
-- [`build.sh`](build.sh) : collecte des fichiers statiques, migrations et initialisation automatique des données (`init_demo`).
-- [`smartPreschool/settings.py`](smartPreschool/settings.py) : prise en charge des variables d'environnement (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DATABASE_URL`) et `WhiteNoiseMiddleware`.
+Le fichier [`render.yaml`](render.yaml) configure le service Django et sa base PostgreSQL. Le projet utilise aussi Gunicorn, WhiteNoise et `dj-database-url`.
 
-### Option 1 : Déploiement sur **Render.com** (Gratuit, recommandé)
-1. Poussez ce dossier sur un dépôt **GitHub**.
-2. Créez un compte sur [render.com](https://render.com) → **New +** → **Web Service** et connectez votre dépôt GitHub.
-3. Renseignez :
-   - **Runtime** : `Python 3`
-   - **Build Command** : `./build.sh` *(ou `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py init_demo`)*
-   - **Start Command** : `gunicorn smartPreschool.wsgi:application --bind 0.0.0.0:$PORT`
-4. Ajoutez les **Environment Variables** dans Render :
-   - `SECRET_KEY` : une chaîne secrète aléatoire longue
-   - `DEBUG` : `False`
-   - `DJANGO_SUPERUSER_PASSWORD` : mot de passe fort pour le compte administrateur initial
-5. Cliquez sur **Create Web Service** → votre site sera accessible sur `https://<votre-app>.onrender.com/admin/` !
+1. Poussez le dépôt sur GitHub.
+2. Créez un compte sur [Render](https://render.com), puis ouvrez **New → Blueprint**.
+3. Connectez le dépôt `diabym006/smartPreschool` et lancez la création du Blueprint.
+4. Lorsque Render le demande, définissez `DJANGO_SUPERUSER_PASSWORD` avec un mot de passe robuste et unique. Render génère automatiquement `SECRET_KEY`.
+5. Une fois le déploiement terminé, ouvrez `https://<nom-du-service>.onrender.com/admin/` et connectez-vous avec l’identifiant `admin` et le mot de passe défini à l’étape 4.
 
-### Option 2 : Déploiement sur **PythonAnywhere** (Gratuit)
-1. Créez un compte gratuit sur [pythonanywhere.com](https://www.pythonanywhere.com).
-2. Envoyez le projet (via Git ou onglet *Files*) dans `/home/<user>/smartPreschool`.
-3. Dans une console Bash PythonAnywhere :
-   ```bash
-   mkvirtualenv --python=/usr/bin/python3.11 venv
-   pip install -r requirements.txt
-   python manage.py collectstatic --noinput
-   python manage.py migrate
-   export DJANGO_SUPERUSER_PASSWORD='votre-mot-de-passe-fort'
-   python manage.py init_demo
-   ```
-4. Dans l'onglet **Web** → *Add a new web app* → *Manual configuration*, pointez le *Virtualenv* vers `/home/<user>/.virtualenvs/venv`, configurez le fichier WSGI et ajoutez la variable `DEBUG=False` et `ALLOW_ANY_HOST=True` (ou `ALLOWED_HOSTS=<user>.pythonanywhere.com`).
+Le service web gratuit se met en veille après 15 minutes sans visite et peut prendre environ une minute à redémarrer. **La base PostgreSQL gratuite expire après 30 jours et ses données sont supprimées.** Ce déploiement convient donc à une démonstration uniquement : n’y stockez pas de vrais dossiers scolaires ni de données personnelles.
+
+Le fichier `smartPreschool_data.xlsx` est ignoré par Git et ne sera pas envoyé à Render. Si vous souhaitez des données de démonstration, utilisez un jeu de données fictif et ajoutez-le explicitement au dépôt avant le déploiement.

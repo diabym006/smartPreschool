@@ -1,0 +1,26 @@
+databases:
+  - name: smartpreschool-db
+    plan: free
+    databaseName: smartpreschool
+    user: smartpreschool
+
+services:
+  - type: web
+    name: smartpreschool
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn smartPreschool.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartpreschool-db
+          property: connectionString
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
