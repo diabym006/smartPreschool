@@ -127,6 +127,41 @@ class ImportSchoolDataCommandTestCase(TestCase):
 
         self.assertFalse(get_user_model().objects.filter(username='admin').exists())
 
+    def test_init_demo_creates_idempotent_demo_data_without_workbook(self):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    'DJANGO_SUPERUSER_USERNAME': 'demo_admin',
+                    'DJANGO_SUPERUSER_PASSWORD': 'demo-password',
+                },
+            ),
+            patch('core.management.commands.init_demo.os.path.exists', return_value=False),
+        ):
+            call_command('init_demo')
+            first_counts = (
+                AnneeScolaire.objects.count(),
+                Enseignant.objects.count(),
+                Classe.objects.count(),
+                Eleve.objects.count(),
+                Inscription.objects.count(),
+                Matiere.objects.count(),
+                Note.objects.count(),
+            )
+            call_command('init_demo')
+            second_counts = (
+                AnneeScolaire.objects.count(),
+                Enseignant.objects.count(),
+                Classe.objects.count(),
+                Eleve.objects.count(),
+                Inscription.objects.count(),
+                Matiere.objects.count(),
+                Note.objects.count(),
+            )
+
+        self.assertEqual(first_counts, (1, 2, 2, 4, 4, 3, 24))
+        self.assertEqual(second_counts, first_counts)
+
 
 class WebUITestCase(TestCase):
     def setUp(self):

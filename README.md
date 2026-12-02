@@ -51,3 +51,5 @@ Le fichier [`render.yaml`](render.yaml) configure le service Django et sa base P
 Le service web gratuit se met en veille après 15 minutes sans visite et peut prendre environ une minute à redémarrer. **La base PostgreSQL gratuite expire après 30 jours et ses données sont supprimées.** Ce déploiement convient donc à une démonstration uniquement : n’y stockez pas de vrais dossiers scolaires ni de données personnelles.
 
 Le fichier `smartPreschool_data.xlsx` est ignoré par Git et ne sera pas envoyé à Render. Si vous souhaitez des données de démonstration, utilisez un jeu de données fictif et ajoutez-le explicitement au dépôt avant le déploiement.
+
+Sans ce fichier Excel, la commande `init_demo` crée automatiquement des données fictives (classes, élèves, matières et notes) uniquement lorsque la base ne contient encore aucune inscription.
